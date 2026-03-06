@@ -1,0 +1,422 @@
+{
+  "info": {
+    "_postman_id": "kasku-api-praktikum4",
+    "name": "KasKu API - Praktikum 4",
+    "description": "Koleksi pengujian REST API aplikasi keuangan KasKu.\nBase URL: http://localhost/keuangan-app\n\nEndpoint:\n- GET    /api/read.php     → Ambil semua / satu transaksi\n- POST   /api/create.php   → Tambah transaksi baru\n- PUT    /api/update.php   → Perbarui transaksi\n- DELETE /api/delete.php   → Hapus transaksi",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/keuangan-app",
+      "type": "string",
+      "description": "Base URL aplikasi. Sesuaikan jika berbeda (misal: http://localhost/praktikum4)"
+    }
+  ],
+  "item": [
+    {
+      "name": "📋 READ",
+      "item": [
+        {
+          "name": "GET - Semua Transaksi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/read.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"]
+            },
+            "description": "Mengambil semua transaksi (tanpa filter bulan).\nResponse: 200 OK dengan array data transaksi."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Filter Bulan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/read.php?bulan=2025-03",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"],
+              "query": [
+                {
+                  "key": "bulan",
+                  "value": "2025-03",
+                  "description": "Format: YYYY-MM"
+                }
+              ]
+            },
+            "description": "Mengambil transaksi bulan tertentu beserta summary (total pemasukan, pengeluaran, saldo)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Filter Bulan + Pagination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/read.php?bulan=2025-03&page=1&per_page=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"],
+              "query": [
+                { "key": "bulan",    "value": "2025-03" },
+                { "key": "page",     "value": "1" },
+                { "key": "per_page", "value": "5" }
+              ]
+            },
+            "description": "Mengambil transaksi dengan pagination. Ubah page untuk halaman berikutnya."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Satu Transaksi (by ID)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/read.php?id=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Ganti dengan ID transaksi yang valid"
+                }
+              ]
+            },
+            "description": "Mengambil satu transaksi berdasarkan ID.\nResponse 404 jika ID tidak ditemukan."
+          },
+          "response": []
+        },
+        {
+          "name": "GET - ID Tidak Ada (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/read.php?id=9999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"],
+              "query": [
+                { "key": "id", "value": "9999" }
+              ]
+            },
+            "description": "Contoh respon 404 ketika ID tidak ditemukan."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "➕ CREATE",
+      "item": [
+        {
+          "name": "POST - Tambah Pemasukan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-03-10\",\n  \"tipe\": \"pemasukan\",\n  \"kategori\": \"Gaji\",\n  \"jumlah\": 5000000,\n  \"keterangan\": \"Gaji bulan Maret 2025\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/create.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "create.php"]
+            },
+            "description": "Menambahkan transaksi pemasukan baru.\nResponse 201 Created jika berhasil, beserta data yang disimpan."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Tambah Pengeluaran",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-03-12\",\n  \"tipe\": \"pengeluaran\",\n  \"kategori\": \"Makanan\",\n  \"jumlah\": 75000,\n  \"keterangan\": \"Makan siang di kantin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/create.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "create.php"]
+            },
+            "description": "Menambahkan transaksi pengeluaran baru."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Data Tidak Lengkap (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-03-15\",\n  \"tipe\": \"pemasukan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/create.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "create.php"]
+            },
+            "description": "Contoh respon 400 Bad Request ketika field wajib tidak lengkap."
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Tipe Tidak Valid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggal\": \"2025-03-15\",\n  \"tipe\": \"transfer\",\n  \"kategori\": \"Lainnya\",\n  \"jumlah\": 100000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/create.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "create.php"]
+            },
+            "description": "Contoh respon 400 ketika tipe bukan 'pemasukan' atau 'pengeluaran'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "✏️ UPDATE",
+      "item": [
+        {
+          "name": "PUT - Perbarui Transaksi",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"tanggal\": \"2025-03-10\",\n  \"tipe\": \"pemasukan\",\n  \"kategori\": \"Gaji\",\n  \"jumlah\": 5500000,\n  \"keterangan\": \"Gaji Maret + bonus\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/update.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "update.php"]
+            },
+            "description": "Memperbarui transaksi berdasarkan ID.\nGanti nilai 'id' dengan ID transaksi yang valid.\nResponse 200 OK jika berhasil."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - ID Tidak Ditemukan (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9999,\n  \"tanggal\": \"2025-03-10\",\n  \"tipe\": \"pemasukan\",\n  \"kategori\": \"Gaji\",\n  \"jumlah\": 1000000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/update.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "update.php"]
+            },
+            "description": "Contoh respon 404 ketika ID tidak ditemukan di database."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🗑️ DELETE",
+      "item": [
+        {
+          "name": "DELETE - Hapus Transaksi",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/delete.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "delete.php"]
+            },
+            "description": "Menghapus transaksi berdasarkan ID.\nGanti nilai 'id' dengan ID yang ingin dihapus.\nResponse 200 OK beserta data yang dihapus."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - ID Tidak Ada (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/delete.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "delete.php"]
+            },
+            "description": "Contoh respon 404 ketika ID tidak ada di database."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - Tanpa Body (400)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/delete.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "delete.php"]
+            },
+            "description": "Contoh respon 400 Bad Request ketika field 'id' tidak disertakan."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "⚠️ ERROR CASES",
+      "item": [
+        {
+          "name": "Wrong Method - POST ke read.php (405)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/read.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "read.php"]
+            },
+            "description": "Contoh respon 405 Method Not Allowed.\nread.php hanya menerima GET."
+          },
+          "response": []
+        },
+        {
+          "name": "Wrong Method - GET ke create.php (405)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/create.php",
+              "host": ["{{base_url}}"],
+              "path": ["api", "create.php"]
+            },
+            "description": "Contoh respon 405 Method Not Allowed.\ncreate.php hanya menerima POST."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
